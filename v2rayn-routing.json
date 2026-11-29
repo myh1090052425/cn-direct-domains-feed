@@ -9,12 +9,6 @@
     "network": "tcp,udp"
   },
   {
-    "remarks": "阻断udp443",
-    "outboundTag": "block",
-    "port": "443",
-    "network": "udp"
-  },
-  {
     "remarks": "绕过局域网IP",
     "outboundTag": "direct",
     "ip": [
@@ -4234,6 +4228,12 @@
     "ip": [
       "geoip:cn"
     ]
+  },
+  {
+    "remarks": "阻断udp443",
+    "outboundTag": "block",
+    "port": "443",
+    "network": "udp"
   },
   {
     "remarks": "最终代理",
