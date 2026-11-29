@@ -4229,6 +4229,13 @@
     ]
   },
   {
+    "remarks": "中国大陆 IP 直连",
+    "outboundTag": "direct",
+    "ip": [
+      "geoip:cn"
+    ]
+  },
+  {
     "remarks": "最终代理",
     "outboundTag": "proxy",
     "port": "0-65535"
