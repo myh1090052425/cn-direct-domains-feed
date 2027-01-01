@@ -1,0 +1,43 @@
+name: 同步 Clash 直连域名
+on:
+  push:
+    branches: [main]
+    paths: [v2rayn-routing.json, .github/workflows/clash.yml]
+  # 上游使用机器人推送时可能不会触发 push，每日补一次同步。
+  schedule:
+    - cron: '27 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 从同一份直连名单生成 Mihomo domain 规则集
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          # 只发布域名，精确匹配不能扩大到子域名。未知语法直接报错，避免静默丢规则。
+          rules = json.loads(Path('v2rayn-routing.json').read_text())
+          source, = [r['domain'] for r in rules if r.get('remarks') == '国内域名直连' and r['outboundTag'] == 'direct']
+          if not source:
+              raise ValueError('国内直连名单为空')
+          lines = ['payload:']
+          for item in source:
+              kind, domain = item.split(':', 1)
+              value = {'domain': '+.', 'full': ''}[kind] + domain
+              lines.append('  - ' + json.dumps(value))
+          Path('clash-direct.yaml').write_text('\n'.join(lines) + '\n')
+          PY
+      - name: 仅在名单变化时更新订阅
+        run: |
+          git add clash-direct.yaml
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m '更新路由订阅'
+            git push
+          fi
